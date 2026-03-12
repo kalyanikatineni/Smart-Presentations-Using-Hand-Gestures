@@ -1,0 +1,61 @@
+import os
+import cv2
+from cvzone.HandTrackingModule import HandDetector 
+
+
+
+
+# #variables
+width, height =1280, 720
+folderPath = "presentation"
+
+#camera setup
+cap = cv2.VideoCapture(0)
+cap.set(3,width)
+cap.set(4,height) 
+
+#get the list of presentation images
+pathImages = sorted(os.listdir(folderPath), key=len)
+print(pathImages)
+#variables
+imgNumber = 0
+hs, ws  = int(120*1), int(215*1)
+#Hand detector
+detector = HandDetector(detectionCon=0.8,maxHands=1)
+
+while True:
+    #import Images
+    success, img = cap.read()
+    pathFullImage = os.path.join(folderPath,pathImages[imgNumber])
+    imgCurrent = cv2.imread(pathFullImage)
+    
+    hands, img = detector.findHands(img)
+    
+    #adding webcam image on the slides
+    imgSmall = cv2.resize(img, (ws, hs))
+    h, w, _ = (imgCurrent).shape
+    imgCurrent[0:hs,w-ws:w] = imgSmall
+    
+    cv2.imshow("Image", img)
+    cv2.imshow("Slides", imgCurrent)
+    key = cv2.waitKey(1)
+    if key == ord('q'):
+        break
+   
+   
+    imgSmall = cv2.resize(img, (ws, hs))
+    h, w, _ = imgCurrent.shape
+    imgCurrent[0:hs, w - ws:w] = imgSmall
+    imgSmall = cv2.resize(img, (ws, hs))
+
+    h_slide, w_slide, _ = imgCurrent.shape
+    if h_slide >= hs and w_slide >= ws:
+        imgCurrent[10:10 + hs, w_slide - ws - 10:w_slide - 10] = imgSmall
+
+    # ---- Display ----
+    cv2.imshow("Webcam", img)
+    cv2.imshow("Slides", imgCurrent)
+
+    key = cv2.waitKey(1)
+    if key == ord('q'):
+        break
